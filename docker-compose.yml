@@ -1,0 +1,12 @@
+services:
+  license:
+    build: .
+    container_name: xl-license
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_PATH: /data/license.db
+    volumes:
+      - ./data:/data
+    ports:
+      - "127.0.0.1:8001:8000"   # chi nginx tren VPS truy cap duoc
