@@ -559,12 +559,100 @@ label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font
 
 
 /* Người dùng */
-.toolbar { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(320px, 2fr); gap: 10px; margin: 10px 0; }
-.search-form, .add-user-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.add-user-form > * { flex: 1 1 110px; }
-.add-user-form button, .search-form button { flex: 0 0 auto; }
-.list-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-.list-tools .btn-group button { min-height: 30px; font-size: 12.5px; padding: 3px 10px; }
+.toolbar {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(500px, 2fr);
+    gap: 16px;
+    margin: 12px 0 16px;
+    align-items: center;
+}
+
+/* Tìm kiếm */
+.search-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+
+.search-form input {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+}
+
+.search-form button {
+    flex: 0 0 76px;
+    height: 38px;
+}
+
+/* Thêm người dùng */
+.add-user-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: nowrap;
+    min-width: 0;
+}
+
+.add-user-form > * {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.add-user-form button {
+    flex: 0 0 auto;
+    height: 38px;
+}
+
+/* Công cụ danh sách */
+.list-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.list-tools .btn-group button {
+    min-height: 30px;
+    font-size: 12.5px;
+    padding: 3px 10px;
+}
+
+/* Tablet và màn hình nhỏ */
+@media (max-width: 900px) {
+    .toolbar {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .add-user-form {
+        flex-wrap: wrap;
+    }
+
+    .add-user-form > * {
+        flex: 1 1 140px;
+    }
+}
+
+@media (max-width: 560px) {
+    .search-form,
+    .add-user-form {
+        width: 100%;
+    }
+
+    .add-user-form > * {
+        flex: 1 1 100%;
+    }
+
+    .search-form button,
+    .add-user-form button {
+        flex: 0 0 auto;
+    }
+}
 
 details.card { border: 1px solid var(--border); border-radius: var(--r); margin-bottom: 8px; background: var(--surface); }
 details.card[open] { border-color: var(--accent); }
