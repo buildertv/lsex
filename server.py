@@ -383,80 +383,688 @@ def admin(f):
     return w
 
 
-PAGE = """<!doctype html><html lang=vi><meta charset=utf-8>
-<meta name=viewport content="width=device-width,initial-scale=1"><title>Quản lý bản quyền</title>
+PAGE = """<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản lý bản quyền</title>
 <style>
-*{box-sizing:border-box}body{font:15px system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1f2933}
-header{background:#1f2937;color:#fff;padding:12px 16px;position:sticky;top:0;z-index:5;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-header a{color:#cbd5e1;text-decoration:none}main{max-width:1000px;margin:auto;padding:12px}
-section{background:#fff;border:1px solid #d9dde3;border-radius:10px;padding:12px;margin-bottom:16px}
-h2{margin:0 0 8px;font-size:17px}hr{border:0;border-top:1px solid #eceff3;margin:8px 0}
-input,select,button{font:inherit;padding:7px 9px;border:1px solid #b8bfc9;border-radius:6px;background:#fff;max-width:100%}
-button{background:#2563eb;color:#fff;border:0;cursor:pointer}button.r{background:#dc2626}button.g{background:#64748b}
-form.row{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;margin:6px 0}
-label.f{display:flex;flex-direction:column;font-size:12px;color:#6b7280;gap:2px}
-.card{border:1px solid #d9dde3;border-radius:8px;padding:10px;margin:10px 0}.muted{color:#6b7280;font-size:13px}
-.bad{color:#b91c1c;font-weight:600}.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #eceff3;text-align:left;font-size:14px;white-space:nowrap}
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+  --secondary: #475569;
+  --secondary-hover: #334155;
+  --success-bg: #dcfce7;
+  --success-fg: #166534;
+  --danger-bg: #fee2e2;
+  --danger-fg: #991b1b;
+  --warn-bg: #fef3c7;
+  --warn-fg: #92400e;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font: 14.5px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+header {
+  background: #0f172a;
+  color: #fff;
+  padding: 12px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+nav a {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 8px;
+  transition: background .15s, color .15s;
+}
+
+nav a:hover, nav a:focus-visible {
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
+}
+
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 14px 36px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
+
+.stat-label { font-size: 12px; color: var(--muted); }
+.stat-val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+
+section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+  scroll-margin-top: 68px;
+}
+
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 17.5px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.hint {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 8px 0 14px;
+}
+
+input, select, button {
+  font: inherit;
+  border-radius: 8px;
+  min-height: 36px;
+}
+
+input, select {
+  padding: 6px 10px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: var(--text);
+  width: 100%;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .14);
+}
+
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  accent-color: var(--primary);
+  cursor: pointer;
+  margin: 8px 0;
+}
+
+button {
+  padding: 6px 13px;
+  background: var(--primary);
+  color: #fff;
+  border: 0;
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s, transform .05s;
+}
+
+button:hover { background: var(--primary-hover); }
+button:active { transform: translateY(1px); }
+
+button.r { background: var(--danger); }
+button.r:hover { background: var(--danger-hover); }
+
+button.g { background: var(--secondary); }
+button.g:hover { background: var(--secondary-hover); }
+
+.btn-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Sản phẩm */
+.prod-item {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.prod-grid {
+  display: grid;
+  grid-template-columns: minmax(90px, .85fr) minmax(140px, 1.3fr) repeat(3, minmax(95px, 1fr)) auto auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.prod-add {
+  background: #eff6ff;
+  border: 1px dashed #93c5fd;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 12px;
+}
+
+.prod-add-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: #1e40af;
+  margin-bottom: 8px;
+}
+
+label.f {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  gap: 4px;
+}
+
+.code-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 10px;
+  background: #e2e8f0;
+  color: #0f172a;
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  word-break: break-all;
+}
+
+/* Tìm kiếm & thêm user */
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(320px, 2fr);
+  gap: 10px;
+  margin: 10px 0 14px;
+}
+
+.search-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.add-user-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.add-user-form > * {
+  flex: 1 1 120px;
+}
+
+.add-user-form button {
+  flex: 0 0 auto;
+}
+
+/* Thẻ người dùng */
+.card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 12px 0;
+  background: var(--surface);
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.user-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.phone {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pill-ok { background: var(--success-bg); color: var(--success-fg); }
+.pill-bad { background: var(--danger-bg); color: var(--danger-fg); }
+.pill-wait { background: var(--warn-bg); color: var(--warn-fg); }
+
+.user-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.action-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.action-box > input,
+.action-box > select {
+  flex: 1 1 110px;
+  min-height: 34px;
+}
+
+.action-box > button {
+  min-height: 34px;
+  padding: 5px 11px;
+  font-size: 13px;
+}
+
+/* Bảng */
+.scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+th {
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
+td, th {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: #f8fafc; }
+
+.empty-state {
+  text-align: center;
+  padding: 24px 12px;
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .prod-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .prod-grid .btn-group {
+    grid-column: 1 / -1;
+  }
+  .toolbar {
+    grid-template-columns: 1fr;
+  }
+  .user-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  main { padding: 12px 10px 32px; }
+  section { padding: 12px; }
+  .stats { grid-template-columns: 1fr; gap: 8px; }
+  .prod-grid { grid-template-columns: 1fr; }
+  button { width: auto; }
+  .btn-group button { flex: 1 1 auto; }
+}
 </style>
-<header><b>🔐 Quản lý bản quyền</b><a href="#sp">Sản phẩm</a><a href="#nd">Người dùng</a><a href="#gd">Giao dịch</a></header>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">🔐 Quản lý bản quyền</div>
+    <nav>
+      <a href="#sp">Sản phẩm</a>
+      <a href="#nd">Người dùng</a>
+      <a href="#gd">Giao dịch</a>
+    </nav>
+  </div>
+</header>
+
 <main>
-{% set opts %}{% for p in products %}<option>{{p.code}}</option>{% endfor %}{% endset %}
+  {% set opts %}{% for p in products %}<option>{{p.code}}</option>{% endfor %}{% endset %}
 
-<section id=sp><h2>Sản phẩm (mã file Excel)</h2>
-<div class=muted>Giá 0 = chưa bán gói đó · Dùng thử = số ngày tặng khi user dùng file lần đầu · Bỏ chọn “Bật” để ngừng cho đăng nhập file đó.</div>
-{% for p in products %}
-<form class=row method=post action=/admin/product_save>
-<input type=hidden name=code value="{{p.code}}">
-<label class=f>Mã<b style="padding:7px 0;min-width:80px">{{p.code}}</b></label>
-<label class=f>Tên<input name=name value="{{p.name}}" style="width:140px"></label>
-<label class=f>Giá tháng (đ)<input name=price_month type=number min=0 value="{{p.price_month}}" style="width:105px"></label>
-<label class=f>Giá năm (đ)<input name=price_year type=number min=0 value="{{p.price_year}}" style="width:115px"></label>
-<label class=f>Dùng thử (ngày)<input name=trial_days type=number min=0 value="{{p.trial_days}}" style="width:80px"></label>
-<label class=f>Bật<input type=checkbox name=active value=1 {{'checked' if p.active}}></label>
-<button>Lưu</button>
-<button class=r formaction=/admin/product_delete onclick="return confirm('Xóa {{p.code}}?')">Xóa</button>
-</form><hr>
-{% endfor %}
-<form class=row method=post action=/admin/product_save>
-<b style="padding:7px 0">Thêm mới</b>
-<label class=f>Mã (a-z 0-9 _ -)<input name=code required style="width:120px"></label>
-<label class=f>Tên<input name=name style="width:140px"></label>
-<label class=f>Giá tháng (đ)<input name=price_month type=number min=0 value=20000 style="width:105px"></label>
-<label class=f>Giá năm (đ)<input name=price_year type=number min=0 value=200000 style="width:115px"></label>
-<label class=f>Dùng thử (ngày)<input name=trial_days type=number min=0 value=0 style="width:80px"></label>
-<label class=f>Bật<input type=checkbox name=active value=1 checked></label>
-<button>Thêm</button></form>
-</section>
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Sản phẩm / File</div>
+      <div class="stat-val">{{products|length}}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Người dùng</div>
+      <div class="stat-val">{{users|length}}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Giao dịch gần đây</div>
+      <div class="stat-val">{{orders|length}}</div>
+    </div>
+  </div>
 
-<section id=nd><h2>Người dùng ({{users|length}})</h2>
-<form class=row method=get action=/admin#nd><input name=q value="{{q}}" placeholder="Tìm theo SĐT"><button class=g>Tìm</button></form>
-<form class=row method=post action=/admin/add><input name=phone placeholder="SĐT" required style="width:130px">
-<input name=password placeholder="Mật khẩu" required style="width:120px">
-<select name=product><option value="">(không cấp ngày)</option>{{opts|safe}}</select>
-<input name=days type=number step=any value=0 style="width:70px" title="Số ngày"><button>Thêm user</button></form>
-{% for u in users %}<div class=card>
-<b>{{u.phone}}</b> <span class=muted>· tạo {{u.created}}</span> {% if u.locked %}<span class=bad>● ĐANG KHÓA</span>{% endif %}
-<div class=scroll><table><tr><th>File<th>Hết hạn<th>Còn lại<th>Thiết bị đang đăng nhập</tr>
-{% for l in u.lic %}<tr><td>{{l.product}}<td>{{l.exp}}<td>{{l.left}} ngày<td>{{'🟢' if l.on else '⚪'}} {{l.dev}}</tr>
-{% else %}<tr><td colspan=4 class=muted>Chưa dùng file nào</tr>{% endfor %}</table></div>
-<form class=row method=post action=/admin/extend><input type=hidden name=phone value="{{u.phone}}">
-<select name=product>{{opts|safe}}</select><input name=days type=number step=any value=30 style="width:75px"><button>Cộng ngày</button></form>
-<form class=row method=post action=/admin/kick><input type=hidden name=phone value="{{u.phone}}">
-<select name=product><option value="*">Tất cả file</option>{{opts|safe}}</select><button class=g>Đăng xuất thiết bị</button></form>
-<form class=row method=post action=/admin/reset><input type=hidden name=phone value="{{u.phone}}">
-<input name=password placeholder="Mật khẩu mới" style="width:130px"><button class=g>Đặt lại MK</button></form>
-<form class=row method=post action=/admin/lock><input type=hidden name=phone value="{{u.phone}}">
-<button class=g>{{'Mở khóa' if u.locked else 'Khóa tài khoản'}}</button>
-<button class=r formaction=/admin/delete onclick="return confirm('Xóa {{u.phone}}?')">Xóa user</button></form>
-</div>{% endfor %}
-</section>
+  <section id="sp">
+    <div class="sec-head">
+      <h2>Sản phẩm (mã file Excel)</h2>
+    </div>
+    <div class="hint">
+      Giá <strong>0</strong> = chưa bán gói đó · <strong>Dùng thử</strong> = số ngày tặng khi user dùng file lần đầu · Bỏ chọn <strong>“Bật”</strong> để ngừng cho đăng nhập file đó.
+    </div>
 
-<section id=gd><h2>Giao dịch gần đây</h2><div class=scroll><table>
-<tr><th>Mã<th>SĐT<th>File<th>Gói<th>Số tiền<th>Trạng thái<th>Tạo lúc<th>Thanh toán lúc</tr>
-{% for o in orders %}<tr><td>{{o.code}}<td>{{o.phone}}<td>{{o.product}}<td>{{o.plan}}<td>{{'{:,}'.format(o.amount)}}<td>{{'✅ đã trả' if o.status=='paid' else 'chờ'}}<td>{{o.c}}<td>{{o.p}}</tr>{% endfor %}
-</table></div></section>
-</main></html>"""
+    {% for p in products %}
+    <div class="prod-item">
+      <form class="prod-grid" method="post" action="/admin/product_save">
+        <input type="hidden" name="code" value="{{p.code}}">
+        <label class="f">Mã
+          <span class="code-badge">{{p.code}}</span>
+        </label>
+        <label class="f">Tên
+          <input name="name" value="{{p.name}}">
+        </label>
+        <label class="f">Giá tháng (đ)
+          <input name="price_month" type="number" min="0" value="{{p.price_month}}">
+        </label>
+        <label class="f">Giá năm (đ)
+          <input name="price_year" type="number" min="0" value="{{p.price_year}}">
+        </label>
+        <label class="f">Dùng thử (ngày)
+          <input name="trial_days" type="number" min="0" value="{{p.trial_days}}">
+        </label>
+        <label class="f">Bật
+          <input type="checkbox" name="active" value="1" {{'checked' if p.active}}>
+        </label>
+        <div class="btn-group">
+          <button type="submit">Lưu</button>
+          <button type="submit" class="r" formaction="/admin/product_delete" onclick="return confirm('Xóa {{p.code}}?')">Xóa</button>
+        </div>
+      </form>
+    </div>
+    {% else %}
+    <div class="empty-state">Chưa có sản phẩm nào. Thêm sản phẩm mới bên dưới.</div>
+    {% endfor %}
+
+    <div class="prod-add">
+      <div class="prod-add-title">+ Thêm sản phẩm mới</div>
+      <form class="prod-grid" method="post" action="/admin/product_save">
+        <label class="f">Mã (a-z 0-9 _ -)
+          <input name="code" required placeholder="vd: bao_cao_01">
+        </label>
+        <label class="f">Tên
+          <input name="name" placeholder="Tên hiển thị">
+        </label>
+        <label class="f">Giá tháng (đ)
+          <input name="price_month" type="number" min="0" value="20000">
+        </label>
+        <label class="f">Giá năm (đ)
+          <input name="price_year" type="number" min="0" value="200000">
+        </label>
+        <label class="f">Dùng thử (ngày)
+          <input name="trial_days" type="number" min="0" value="0">
+        </label>
+        <label class="f">Bật
+          <input type="checkbox" name="active" value="1" checked>
+        </label>
+        <div class="btn-group">
+          <button type="submit">Thêm</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="nd">
+    <div class="sec-head">
+      <h2>Người dùng ({{users|length}})</h2>
+    </div>
+
+    <div class="toolbar">
+      <form class="search-form" method="get" action="/admin#nd">
+        <input name="q" value="{{q}}" placeholder="Tìm theo SĐT...">
+        <button type="submit" class="g">Tìm</button>
+      </form>
+
+      <form class="add-user-form" method="post" action="/admin/add">
+        <input name="phone" placeholder="SĐT" required>
+        <input name="password" placeholder="Mật khẩu" required>
+        <select name="product">
+          <option value="">(không cấp ngày)</option>
+          {{opts|safe}}
+        </select>
+        <input name="days" type="number" step="any" value="0" title="Số ngày" placeholder="Ngày">
+        <button type="submit">Thêm user</button>
+      </form>
+    </div>
+
+    {% for u in users %}
+    <div class="card">
+      <div class="card-top">
+        <div class="user-title">
+          <span class="phone">{{u.phone}}</span>
+          {% if u.locked %}
+            <span class="pill pill-bad">● ĐANG KHÓA</span>
+          {% else %}
+            <span class="pill pill-ok">● Hoạt động</span>
+          {% endif %}
+        </div>
+        <span class="muted">Tạo lúc: {{u.created}}</span>
+      </div>
+
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Hết hạn</th>
+              <th>Còn lại</th>
+              <th>Thiết bị đang đăng nhập</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for l in u.lic %}
+            <tr>
+              <td><strong>{{l.product}}</strong></td>
+              <td>{{l.exp}}</td>
+              <td>{{l.left}} ngày</td>
+              <td>{{'🟢' if l.on else '⚪'}} {{l.dev}}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="muted">Chưa dùng file nào</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="user-actions">
+        <form class="action-box" method="post" action="/admin/extend">
+          <input type="hidden" name="phone" value="{{u.phone}}">
+          <select name="product">{{opts|safe}}</select>
+          <input name="days" type="number" step="any" value="30" title="Số ngày cộng">
+          <button type="submit">Cộng ngày</button>
+        </form>
+
+        <form class="action-box" method="post" action="/admin/kick">
+          <input type="hidden" name="phone" value="{{u.phone}}">
+          <select name="product">
+            <option value="*">Tất cả file</option>
+            {{opts|safe}}
+          </select>
+          <button type="submit" class="g">Đăng xuất thiết bị</button>
+        </form>
+
+        <form class="action-box" method="post" action="/admin/reset">
+          <input type="hidden" name="phone" value="{{u.phone}}">
+          <input name="password" placeholder="Mật khẩu mới">
+          <button type="submit" class="g">Đặt lại MK</button>
+        </form>
+
+        <form class="action-box" method="post" action="/admin/lock">
+          <input type="hidden" name="phone" value="{{u.phone}}">
+          <button type="submit" class="g">{{'Mở khóa' if u.locked else 'Khóa tài khoản'}}</button>
+          <button type="submit" class="r" formaction="/admin/delete" onclick="return confirm('Xóa {{u.phone}}?')">Xóa user</button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-state">Không tìm thấy người dùng nào phù hợp.</div>
+    {% endfor %}
+  </section>
+
+  <section id="gd">
+    <div class="sec-head">
+      <h2>Giao dịch gần đây</h2>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã</th>
+            <th>SĐT</th>
+            <th>File</th>
+            <th>Gói</th>
+            <th>Số tiền</th>
+            <th>Trạng thái</th>
+            <th>Tạo lúc</th>
+            <th>Thanh toán lúc</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in orders %}
+          <tr>
+            <td><strong>{{o.code}}</strong></td>
+            <td>{{o.phone}}</td>
+            <td>{{o.product}}</td>
+            <td>{{o.plan}}</td>
+            <td>{{'{:,}'.format(o.amount)}}đ</td>
+            <td>
+              {% if o.status == 'paid' %}
+                <span class="pill pill-ok">✅ đã trả</span>
+              {% else %}
+                <span class="pill pill-wait">chờ</span>
+              {% endif %}
+            </td>
+            <td>{{o.c}}</td>
+            <td>{{o.p}}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="muted">Chưa có giao dịch nào</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>"""
 
 
 @app.get("/admin")
