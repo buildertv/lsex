@@ -388,443 +388,232 @@ PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Quản lý bản quyền</title>
 <style>
 :root {
-  --bg: #f1f5f9;
-  --surface: #ffffff;
-  --surface-alt: #f8fafc;
-  --text: #0f172a;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --danger: #dc2626;
-  --danger-hover: #b91c1c;
-  --secondary: #475569;
-  --secondary-hover: #334155;
-  --success-bg: #dcfce7;
-  --success-fg: #166534;
-  --danger-bg: #fee2e2;
-  --danger-fg: #991b1b;
-  --warn-bg: #fef3c7;
-  --warn-fg: #92400e;
-  --radius: 12px;
-  --shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
+  --bg: #f4f6f8; --surface: #fff; --alt: #f8fafb; --text: #14202b; --muted: #627282;
+  --border: #e1e6eb; --accent: #0f766e; --accent-h: #115e59; --accent-soft: #e6f4f2;
+  --danger: #c62828; --danger-h: #a31f1f; --neutral: #4b5b6b; --neutral-h: #36434f;
+  --ok-bg: #dcf5e4; --ok-fg: #14602f; --bad-bg: #fde4e4; --bad-fg: #8f1d1d; --warn-bg: #fdf0cc; --warn-fg: #7a4a06;
+  --r: 10px;
 }
-
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e141a; --surface: #161e26; --alt: #1b252f; --text: #e6edf3; --muted: #92a3b3;
+    --border: #28343f; --accent: #2bb3a6; --accent-h: #4fcabe; --accent-soft: #14312f;
+    --danger: #e05252; --danger-h: #f06a6a; --neutral: #5d7183; --neutral-h: #73889b;
+    --ok-bg: #12301d; --ok-fg: #7fdca0; --bad-bg: #3a1818; --bad-fg: #f59a9a; --warn-bg: #3a2c0c; --warn-fg: #f2c66b;
+  }
+}
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased;
+  font: 14.5px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 
-body {
-  font: 14.5px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  -webkit-font-smoothing: antialiased;
-}
+header { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); }
+.bar { max-width: 1120px; margin: 0 auto; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.brand { font-weight: 700; font-size: 16px; }
+nav { display: flex; gap: 4px; }
+nav a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 13.5px; padding: 6px 12px; border-radius: 8px; }
+nav a:hover, nav a.on { background: var(--accent-soft); color: var(--accent); }
 
-header {
-  background: #0f172a;
-  color: #fff;
-  padding: 12px 16px;
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  border-bottom: 1px solid rgba(255, 255, 255, .08);
-}
+main { max-width: 1120px; margin: 0 auto; padding: 16px 14px 40px; }
+.stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.stat { flex: 1 1 140px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 10px 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.stat b { font-size: 22px; }
+.stat span { color: var(--muted); font-size: 13px; }
 
-.header-inner {
-  max-width: 1120px;
-  margin: 0 auto;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
+section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px; margin-bottom: 16px; }
+.sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+h2 { margin: 0; font-size: 17px; }
+.muted { color: var(--muted); font-size: 13px; }
+.hint { background: var(--alt); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: var(--muted); font-size: 13px; margin: 6px 0 12px; }
 
-.brand {
-  font-weight: 700;
-  font-size: 16px;
-  letter-spacing: -.01em;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+input, select, button { font: inherit; border-radius: 8px; min-height: 36px; }
+input, select { width: 100%; padding: 6px 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input[type=checkbox] { width: 18px; height: 18px; min-height: 18px; margin: 8px 0; accent-color: var(--accent); cursor: pointer; }
+button { padding: 6px 13px; border: 0; background: var(--accent); color: #fff; font-weight: 600; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+button:hover { background: var(--accent-h); }
+button.r { background: var(--danger); } button.r:hover { background: var(--danger-h); }
+button.g { background: var(--neutral); } button.g:hover { background: var(--neutral-h); }
+button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--border); }
+button.ghost:hover { background: var(--accent-soft); }
+.btn-group { display: flex; gap: 6px; align-items: center; }
 
-nav {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-nav a {
-  color: #cbd5e1;
-  text-decoration: none;
-  font-size: 13.5px;
-  font-weight: 500;
-  padding: 6px 12px;
-  border-radius: 8px;
-  transition: background .15s, color .15s;
-}
-
-nav a:hover, nav a:focus-visible {
-  background: rgba(255, 255, 255, .12);
-  color: #fff;
-}
-
-main {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 16px 14px 36px;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 16px;
-}
-
-.stat {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 12px 14px;
-  box-shadow: var(--shadow);
-}
-
-.stat-label { font-size: 12px; color: var(--muted); }
-.stat-val { font-size: 20px; font-weight: 700; margin-top: 2px; }
-
-section {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-  margin-bottom: 18px;
-  box-shadow: var(--shadow);
-  scroll-margin-top: 68px;
-}
-
-.sec-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-
-h2 {
-  margin: 0;
-  font-size: 17.5px;
-  font-weight: 700;
-  letter-spacing: -.01em;
-}
-
-.muted {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.hint {
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 12px;
-  color: var(--muted);
-  font-size: 13px;
-  margin: 8px 0 14px;
-}
-
-input, select, button {
-  font: inherit;
-  border-radius: 8px;
-  min-height: 36px;
-}
-
-input, select {
-  padding: 6px 10px;
-  border: 1px solid #cbd5e1;
-  background: #fff;
-  color: var(--text);
-  width: 100%;
-  transition: border-color .15s, box-shadow .15s;
-}
-
-input:focus, select:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, .14);
-}
-
-input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  min-height: 18px;
-  accent-color: var(--primary);
-  cursor: pointer;
-  margin: 8px 0;
-}
-
-button {
-  padding: 6px 13px;
-  background: var(--primary);
-  color: #fff;
-  border: 0;
-  font-weight: 600;
-  font-size: 13.5px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background .15s, transform .05s;
-}
-
-button:hover { background: var(--primary-hover); }
-button:active { transform: translateY(1px); }
-
-button.r { background: var(--danger); }
-button.r:hover { background: var(--danger-hover); }
-
-button.g { background: var(--secondary); }
-button.g:hover { background: var(--secondary-hover); }
-
-.btn-group {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  align-items: center;
-}
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.code-badge { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--accent);
+  font: 700 13px ui-monospace, Menlo, monospace; word-break: break-all; }
 
 /* Sản phẩm */
-.prod-item {
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 12px;
-  margin-bottom: 10px;
+.prod-grid,
+.prod-head {
+    display: grid;
+    gap: 10px;
+    grid-template-columns:
+        minmax(80px, .7fr)
+        minmax(200px, 3fr)
+        minmax(105px, 1fr)
+        minmax(105px, 1fr)
+        minmax(105px, 1fr)
+        44px
+        130px;
 }
 
 .prod-grid {
-  display: grid;
-  grid-template-columns: minmax(90px, .85fr) minmax(140px, 1.3fr) repeat(3, minmax(95px, 1fr)) auto auto;
-  gap: 10px;
-  align-items: end;
+    align-items: center;
+}
+
+.prod-grid input:not([type=checkbox]),
+.prod-grid .code-badge,
+.prod-grid button {
+    font-size: 13px;
+}
+
+.prod-grid input[type=number] {
+    padding-left: 8px;
+    padding-right: 6px;
+}
+
+.prod-head {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 0 12px 8px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+}
+
+.prod-head > div {
+    padding-left: 2px;
+}
+
+.prod-item {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.prod-item .c {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+}
+
+.prod-item .c::before {
+    content: attr(data-l);
+    display: none;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 4px;
+}
+
+.prod-item .code-badge {
+    align-self: flex-start;
+}
+
+.prod-item input[type=checkbox] {
+    margin: 0;
 }
 
 .prod-add {
-  background: #eff6ff;
-  border: 1px dashed #93c5fd;
-  border-radius: 10px;
-  padding: 12px;
-  margin-top: 12px;
+    margin-top: 14px;
+    padding: 12px;
+    border: 1px dashed var(--accent);
+    border-radius: var(--r);
+    background: var(--accent-soft);
 }
 
-.prod-add-title {
-  font-weight: 700;
-  font-size: 14px;
-  color: #1e40af;
-  margin-bottom: 8px;
+.prod-add b {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--accent);
 }
 
-label.f {
-  display: flex;
-  flex-direction: column;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
-  gap: 4px;
-}
-
-.code-badge {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 6px 10px;
-  background: #e2e8f0;
-  color: #0f172a;
-  border-radius: 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13px;
-  font-weight: 700;
-  word-break: break-all;
-}
-
-/* Tìm kiếm & thêm user */
-.toolbar {
-  display: grid;
-  grid-template-columns: minmax(220px, 1fr) minmax(320px, 2fr);
-  gap: 10px;
-  margin: 10px 0 14px;
-}
-
-.search-form {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.add-user-form {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.add-user-form > * {
-  flex: 1 1 120px;
-}
-
-.add-user-form button {
-  flex: 0 0 auto;
-}
-
-/* Thẻ người dùng */
-.card {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 14px;
-  margin: 12px 0;
-  background: var(--surface);
-}
-
-.card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.user-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.phone {
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.pill-ok { background: var(--success-bg); color: var(--success-fg); }
-.pill-bad { background: var(--danger-bg); color: var(--danger-fg); }
-.pill-wait { background: var(--warn-bg); color: var(--warn-fg); }
-
-.user-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-
-.action-box {
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 10px;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.action-box > input,
-.action-box > select {
-  flex: 1 1 110px;
-  min-height: 34px;
-}
-
-.action-box > button {
-  min-height: 34px;
-  padding: 5px 11px;
-  font-size: 13px;
-}
-
-/* Bảng */
-.scroll {
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  background: #fff;
-}
-
-th {
-  background: var(--surface-alt);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: .03em;
-}
-
-td, th {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-  font-size: 13.5px;
-  white-space: nowrap;
-}
-
-tbody tr:last-child td { border-bottom: 0; }
-tbody tr:hover td { background: #f8fafc; }
-
-.empty-state {
-  text-align: center;
-  padding: 24px 12px;
-  color: var(--muted);
-}
-
+/* Tablet và điện thoại */
 @media (max-width: 900px) {
-  .prod-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .prod-grid .btn-group {
-    grid-column: 1 / -1;
-  }
-  .toolbar {
-    grid-template-columns: 1fr;
-  }
-  .user-actions {
-    grid-template-columns: 1fr;
-  }
+    .prod-head {
+        display: none;
+    }
+
+    .prod-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .prod-item .c::before {
+        display: block;
+    }
+
+    .prod-grid .btn-group {
+        grid-column: 1 / -1;
+    }
 }
 
 @media (max-width: 560px) {
-  main { padding: 12px 10px 32px; }
-  section { padding: 12px; }
-  .stats { grid-template-columns: 1fr; gap: 8px; }
-  .prod-grid { grid-template-columns: 1fr; }
-  button { width: auto; }
-  .btn-group button { flex: 1 1 auto; }
+    .prod-grid {
+        grid-template-columns: 1fr;
+    }
 }
+
+
+/* Người dùng */
+.toolbar { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(320px, 2fr); gap: 10px; margin: 10px 0; }
+.search-form, .add-user-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.add-user-form > * { flex: 1 1 110px; }
+.add-user-form button, .search-form button { flex: 0 0 auto; }
+.list-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.list-tools .btn-group button { min-height: 30px; font-size: 12.5px; padding: 3px 10px; }
+
+details.card { border: 1px solid var(--border); border-radius: var(--r); margin-bottom: 8px; background: var(--surface); }
+details.card[open] { border-color: var(--accent); }
+summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "▸"; color: var(--muted); transition: transform .15s; }
+details[open] > summary::before { transform: rotate(90deg); }
+.phone { font-size: 15.5px; font-weight: 700; }
+.sum-meta { margin-left: auto; color: var(--muted); font-size: 13px; }
+.card-body { padding: 0 14px 14px; }
+.pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.ok { background: var(--ok-bg); color: var(--ok-fg); } .bad { background: var(--bad-bg); color: var(--bad-fg); } .wait { background: var(--warn-bg); color: var(--warn-fg); }
+
+.scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; }
+th { background: var(--alt); color: var(--muted); font-size: 12px; font-weight: 600; }
+td, th { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13.5px; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: var(--alt); }
+.num { text-align: right; }
+
+.user-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.action-box { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 8px 10px; background: var(--alt); border: 1px solid var(--border); border-radius: 8px; }
+.action-box > input, .action-box > select { flex: 1 1 110px; min-height: 34px; }
+.action-box > button { min-height: 34px; font-size: 13px; padding: 5px 11px; }
+.empty-state { text-align: center; padding: 24px 12px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .prod-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prod-grid .btn-group { grid-column: 1 / -1; }
+  .prod-head { display: none; }
+  .prod-item .c::before { display: block; }
+  .prod-item { padding: 12px 0; }
+  .toolbar, .user-actions { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  main { padding: 12px 10px 32px; } section { padding: 12px; }
+  .prod-grid { grid-template-columns: 1fr; }
+  .btn-group button { flex: 1 1 auto; }
+  .sum-meta { margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
 <header>
-  <div class="header-inner">
+  <div class="bar">
     <div class="brand">🔐 Quản lý bản quyền</div>
-    <nav>
+    <nav id="nav">
       <a href="#sp">Sản phẩm</a>
       <a href="#nd">Người dùng</a>
       <a href="#gd">Giao dịch</a>
@@ -836,50 +625,32 @@ tbody tr:hover td { background: #f8fafc; }
   {% set opts %}{% for p in products %}<option>{{p.code}}</option>{% endfor %}{% endset %}
 
   <div class="stats">
-    <div class="stat">
-      <div class="stat-label">Sản phẩm / File</div>
-      <div class="stat-val">{{products|length}}</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">Người dùng</div>
-      <div class="stat-val">{{users|length}}</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">Giao dịch gần đây</div>
-      <div class="stat-val">{{orders|length}}</div>
-    </div>
+    <div class="stat"><span>Sản phẩm</span><b>{{products|length}}</b></div>
+    <div class="stat"><span>Người dùng</span><b>{{users|length}}</b></div>
+    <div class="stat"><span>Giao dịch gần đây</span><b>{{orders|length}}</b></div>
   </div>
 
   <section id="sp">
-    <div class="sec-head">
-      <h2>Sản phẩm (mã file Excel)</h2>
-    </div>
+    <div class="sec-head"><h2>Sản phẩm (mã file Excel)</h2></div>
     <div class="hint">
-      Giá <strong>0</strong> = chưa bán gói đó · <strong>Dùng thử</strong> = số ngày tặng khi user dùng file lần đầu · Bỏ chọn <strong>“Bật”</strong> để ngừng cho đăng nhập file đó.
+      Giá <strong>0</strong> = chưa bán gói đó. <strong>Dùng thử</strong> = số ngày tặng khi user dùng file lần đầu. Bỏ chọn <strong>Bật</strong> để ngừng cho đăng nhập file đó.
     </div>
 
+    {% if products %}
+    <div class="prod-grid prod-head" aria-hidden="true">
+      <div>Mã</div><div>Tên</div><div>Giá tháng (đ)</div><div>Giá năm (đ)</div><div>Dùng thử (ngày)</div><div>Bật</div><div></div>
+    </div>
+    {% endif %}
     {% for p in products %}
     <div class="prod-item">
       <form class="prod-grid" method="post" action="/admin/product_save">
         <input type="hidden" name="code" value="{{p.code}}">
-        <label class="f">Mã
-          <span class="code-badge">{{p.code}}</span>
-        </label>
-        <label class="f">Tên
-          <input name="name" value="{{p.name}}">
-        </label>
-        <label class="f">Giá tháng (đ)
-          <input name="price_month" type="number" min="0" value="{{p.price_month}}">
-        </label>
-        <label class="f">Giá năm (đ)
-          <input name="price_year" type="number" min="0" value="{{p.price_year}}">
-        </label>
-        <label class="f">Dùng thử (ngày)
-          <input name="trial_days" type="number" min="0" value="{{p.trial_days}}">
-        </label>
-        <label class="f">Bật
-          <input type="checkbox" name="active" value="1" {{'checked' if p.active}}>
-        </label>
+        <div class="c" data-l="Mã"><span class="code-badge">{{p.code}}</span></div>
+        <div class="c" data-l="Tên"><input name="name" value="{{p.name}}" aria-label="Tên"></div>
+        <div class="c" data-l="Giá tháng (đ)"><input name="price_month" type="number" min="0" value="{{p.price_month}}" aria-label="Giá tháng"></div>
+        <div class="c" data-l="Giá năm (đ)"><input name="price_year" type="number" min="0" value="{{p.price_year}}" aria-label="Giá năm"></div>
+        <div class="c" data-l="Dùng thử (ngày)"><input name="trial_days" type="number" min="0" value="{{p.trial_days}}" aria-label="Dùng thử"></div>
+        <div class="c" data-l="Bật"><input type="checkbox" name="active" value="1" {{'checked' if p.active}} aria-label="Bật"></div>
         <div class="btn-group">
           <button type="submit">Lưu</button>
           <button type="submit" class="r" formaction="/admin/product_delete" onclick="return confirm('Xóa {{p.code}}?')">Xóa</button>
@@ -887,52 +658,35 @@ tbody tr:hover td { background: #f8fafc; }
       </form>
     </div>
     {% else %}
-    <div class="empty-state">Chưa có sản phẩm nào. Thêm sản phẩm mới bên dưới.</div>
+    <div class="empty-state">Chưa có sản phẩm nào. Thêm sản phẩm đầu tiên ở khung bên dưới.</div>
     {% endfor %}
 
     <div class="prod-add">
-      <div class="prod-add-title">+ Thêm sản phẩm mới</div>
+      <b>Thêm sản phẩm mới</b>
       <form class="prod-grid" method="post" action="/admin/product_save">
-        <label class="f">Mã (a-z 0-9 _ -)
-          <input name="code" required placeholder="vd: bao_cao_01">
-        </label>
-        <label class="f">Tên
-          <input name="name" placeholder="Tên hiển thị">
-        </label>
-        <label class="f">Giá tháng (đ)
-          <input name="price_month" type="number" min="0" value="20000">
-        </label>
-        <label class="f">Giá năm (đ)
-          <input name="price_year" type="number" min="0" value="200000">
-        </label>
-        <label class="f">Dùng thử (ngày)
-          <input name="trial_days" type="number" min="0" value="0">
-        </label>
-        <label class="f">Bật
-          <input type="checkbox" name="active" value="1" checked>
-        </label>
-        <div class="btn-group">
-          <button type="submit">Thêm</button>
-        </div>
+        <label class="f">Mã (a-z 0-9 _ -) <input name="code" required pattern="[a-z0-9_\\-]+" placeholder="vd: bao_cao_01"></label>
+        <label class="f">Tên <input name="name" placeholder="Tên hiển thị"></label>
+        <label class="f">Giá tháng (đ) <input name="price_month" type="number" min="0" value="20000"></label>
+        <label class="f">Giá năm (đ) <input name="price_year" type="number" min="0" value="200000"></label>
+        <label class="f">Dùng thử (ngày) <input name="trial_days" type="number" min="0" value="0"></label>
+        <label class="f">Bật <input type="checkbox" name="active" value="1" checked></label>
+        <div class="btn-group"><button type="submit">Thêm</button></div>
       </form>
     </div>
   </section>
 
   <section id="nd">
-    <div class="sec-head">
-      <h2>Người dùng ({{users|length}})</h2>
-    </div>
+    <div class="sec-head"><h2>Người dùng ({{users|length}})</h2></div>
 
     <div class="toolbar">
       <form class="search-form" method="get" action="/admin#nd">
-        <input name="q" value="{{q}}" placeholder="Tìm theo SĐT...">
+        <input name="q" value="{{q}}" placeholder="Tìm theo SĐT..." type="search" aria-label="Tìm theo SĐT">
         <button type="submit" class="g">Tìm</button>
       </form>
-
       <form class="add-user-form" method="post" action="/admin/add">
         <input name="phone" placeholder="SĐT" required>
         <input name="password" placeholder="Mật khẩu" required>
-        <select name="product">
+        <select name="product" aria-label="Sản phẩm">
           <option value="">(không cấp ngày)</option>
           {{opts|safe}}
         </select>
@@ -941,99 +695,91 @@ tbody tr:hover td { background: #f8fafc; }
       </form>
     </div>
 
-    {% for u in users %}
-    <div class="card">
-      <div class="card-top">
-        <div class="user-title">
-          <span class="phone">{{u.phone}}</span>
-          {% if u.locked %}
-            <span class="pill pill-bad">● ĐANG KHÓA</span>
-          {% else %}
-            <span class="pill pill-ok">● Hoạt động</span>
-          {% endif %}
-        </div>
-        <span class="muted">Tạo lúc: {{u.created}}</span>
-      </div>
-
-      <div class="scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>File</th>
-              <th>Hết hạn</th>
-              <th>Còn lại</th>
-              <th>Thiết bị đang đăng nhập</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for l in u.lic %}
-            <tr>
-              <td><strong>{{l.product}}</strong></td>
-              <td>{{l.exp}}</td>
-              <td>{{l.left}} ngày</td>
-              <td>{{'🟢' if l.on else '⚪'}} {{l.dev}}</td>
-            </tr>
-            {% else %}
-            <tr>
-              <td colspan="4" class="muted">Chưa dùng file nào</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-
-      <div class="user-actions">
-        <form class="action-box" method="post" action="/admin/extend">
-          <input type="hidden" name="phone" value="{{u.phone}}">
-          <select name="product">{{opts|safe}}</select>
-          <input name="days" type="number" step="any" value="30" title="Số ngày cộng">
-          <button type="submit">Cộng ngày</button>
-        </form>
-
-        <form class="action-box" method="post" action="/admin/kick">
-          <input type="hidden" name="phone" value="{{u.phone}}">
-          <select name="product">
-            <option value="*">Tất cả file</option>
-            {{opts|safe}}
-          </select>
-          <button type="submit" class="g">Đăng xuất thiết bị</button>
-        </form>
-
-        <form class="action-box" method="post" action="/admin/reset">
-          <input type="hidden" name="phone" value="{{u.phone}}">
-          <input name="password" placeholder="Mật khẩu mới">
-          <button type="submit" class="g">Đặt lại MK</button>
-        </form>
-
-        <form class="action-box" method="post" action="/admin/lock">
-          <input type="hidden" name="phone" value="{{u.phone}}">
-          <button type="submit" class="g">{{'Mở khóa' if u.locked else 'Khóa tài khoản'}}</button>
-          <button type="submit" class="r" formaction="/admin/delete" onclick="return confirm('Xóa {{u.phone}}?')">Xóa user</button>
-        </form>
+    {% if users %}
+    <div class="list-tools">
+      <input id="filter" placeholder="Lọc nhanh trong danh sách..." style="max-width:260px" aria-label="Lọc nhanh">
+      <div class="btn-group">
+        <button type="button" class="ghost" id="openAll">Mở hết</button>
+        <button type="button" class="ghost" id="closeAll">Thu gọn</button>
       </div>
     </div>
+    {% endif %}
+
+    <div id="ulist">
+    {% for u in users %}
+    <details class="card" data-phone="{{u.phone}}" {{'open' if (q or users|length == 1)}}>
+      <summary>
+        <span class="phone">{{u.phone}}</span>
+        {% if u.locked %}<span class="pill bad">Đang khóa</span>{% else %}<span class="pill ok">Hoạt động</span>{% endif %}
+        <span class="sum-meta">{{u.lic|length}} file · tạo {{u.created}}</span>
+      </summary>
+
+      <div class="card-body">
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th>File</th><th>Hết hạn</th><th class="num">Còn lại</th><th>Thiết bị đang đăng nhập</th></tr>
+            </thead>
+            <tbody>
+              {% for l in u.lic %}
+              {% set d = l.left|float(0) %}
+              <tr>
+                <td><strong>{{l.product}}</strong></td>
+                <td>{{l.exp}}</td>
+                <td class="num"><span class="pill {{'bad' if d <= 0 else ('wait' if d <= 7 else 'ok')}}">{{l.left}} ngày</span></td>
+                <td>{{'🟢' if l.on else '⚪'}} {{l.dev}}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="muted">Chưa dùng file nào</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="user-actions">
+          <form class="action-box" method="post" action="/admin/extend">
+            <input type="hidden" name="phone" value="{{u.phone}}">
+            <select name="product" aria-label="File">{{opts|safe}}</select>
+            <input name="days" type="number" step="any" value="30" title="Số ngày cộng">
+            <button type="submit">Cộng ngày</button>
+          </form>
+
+          <form class="action-box" method="post" action="/admin/kick">
+            <input type="hidden" name="phone" value="{{u.phone}}">
+            <select name="product" aria-label="File">
+              <option value="*">Tất cả file</option>
+              {{opts|safe}}
+            </select>
+            <button type="submit" class="g">Đăng xuất thiết bị</button>
+          </form>
+
+          <form class="action-box" method="post" action="/admin/reset">
+            <input type="hidden" name="phone" value="{{u.phone}}">
+            <input name="password" placeholder="Mật khẩu mới" required>
+            <button type="submit" class="g">Đặt lại MK</button>
+          </form>
+
+          <form class="action-box" method="post" action="/admin/lock">
+            <input type="hidden" name="phone" value="{{u.phone}}">
+            <button type="submit" class="g">{{'Mở khóa' if u.locked else 'Khóa tài khoản'}}</button>
+            <button type="submit" class="r" formaction="/admin/delete" onclick="return confirm('Xóa {{u.phone}}?')">Xóa user</button>
+          </form>
+        </div>
+      </div>
+    </details>
     {% else %}
-    <div class="empty-state">Không tìm thấy người dùng nào phù hợp.</div>
+    <div class="empty-state">Không tìm thấy người dùng nào. Thử SĐT khác hoặc thêm user mới ở trên.</div>
     {% endfor %}
+    </div>
+    <div id="noMatch" class="empty-state" hidden>Không có user nào khớp bộ lọc.</div>
   </section>
 
   <section id="gd">
-    <div class="sec-head">
-      <h2>Giao dịch gần đây</h2>
-    </div>
+    <div class="sec-head"><h2>Giao dịch gần đây</h2></div>
     <div class="scroll">
       <table>
         <thead>
-          <tr>
-            <th>Mã</th>
-            <th>SĐT</th>
-            <th>File</th>
-            <th>Gói</th>
-            <th>Số tiền</th>
-            <th>Trạng thái</th>
-            <th>Tạo lúc</th>
-            <th>Thanh toán lúc</th>
-          </tr>
+          <tr><th>Mã</th><th>SĐT</th><th>File</th><th>Gói</th><th class="num">Số tiền</th><th>Trạng thái</th><th>Tạo lúc</th><th>Thanh toán lúc</th></tr>
         </thead>
         <tbody>
           {% for o in orders %}
@@ -1042,27 +788,50 @@ tbody tr:hover td { background: #f8fafc; }
             <td>{{o.phone}}</td>
             <td>{{o.product}}</td>
             <td>{{o.plan}}</td>
-            <td>{{'{:,}'.format(o.amount)}}đ</td>
-            <td>
-              {% if o.status == 'paid' %}
-                <span class="pill pill-ok">✅ đã trả</span>
-              {% else %}
-                <span class="pill pill-wait">chờ</span>
-              {% endif %}
-            </td>
+            <td class="num">{{'{:,}'.format(o.amount)}}đ</td>
+            <td>{% if o.status == 'paid' %}<span class="pill ok">Đã trả</span>{% else %}<span class="pill wait">Chờ</span>{% endif %}</td>
             <td>{{o.c}}</td>
             <td>{{o.p}}</td>
           </tr>
           {% else %}
-          <tr>
-            <td colspan="8" class="muted">Chưa có giao dịch nào</td>
-          </tr>
+          <tr><td colspan="8" class="muted">Chưa có giao dịch nào</td></tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   </section>
 </main>
+
+<script>
+(function () {
+  var cards = [].slice.call(document.querySelectorAll('details.card'));
+  var f = document.getElementById('filter'), none = document.getElementById('noMatch');
+  if (f) f.addEventListener('input', function () {
+    var v = f.value.trim().toLowerCase(), shown = 0;
+    cards.forEach(function (c) {
+      var ok = c.dataset.phone.toLowerCase().indexOf(v) > -1;
+      c.hidden = !ok; if (ok) shown++;
+    });
+    none.hidden = shown > 0;
+  });
+  function setAll(o) { cards.forEach(function (c) { c.open = o; }); }
+  var oa = document.getElementById('openAll'), ca = document.getElementById('closeAll');
+  if (oa) oa.onclick = function () { setAll(true); };
+  if (ca) ca.onclick = function () { setAll(false); };
+
+  var links = [].slice.call(document.querySelectorAll('#nav a'));
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) links.forEach(function (a) {
+          a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id);
+        });
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    document.querySelectorAll('section[id]').forEach(function (s) { io.observe(s); });
+  }
+})();
+</script>
 </body>
 </html>"""
 
