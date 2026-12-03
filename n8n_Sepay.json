@@ -1,0 +1,732 @@
+{
+  "name": "Sepay",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sepay",
+        "options": {
+          "responseData": "OK",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -96,
+        0
+      ],
+      "id": "00341966-ba50-447a-847b-94ee8cf28514",
+      "name": "Webhook",
+      "webhookId": "0a291e2b-2e1b-45f1-aad9-de6f16d95ce8"
+    },
+    {
+      "parameters": {
+        "chatId": "1042626255",
+        "text": "=Ngân hàng: {{ $json.body.gateway }}\nSố tiền: {{ $json.body.amountDisplay }} VND\nNội dung: {{ $json.body.content }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        -416
+      ],
+      "id": "71cdc5b9-d742-469d-a2d6-ac2b1a1054a4",
+      "name": "Telegram",
+      "webhookId": "d727bb64-2962-444d-8e77-97c1a76e8b92",
+      "retryOnFail": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "wKASMp5w85mSE4AC",
+          "name": "ZL Hoàng Tuấn"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://script.google.com/macros/s/AKfycbyJduBOoskYJa-pvSK_5BttZj6mxB6Xx1gxbYb4pCPyEn_DHrZl_Vr3r0Wsu512aMSwuw/exec",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"gateway\": \"{{ $json.body.gateway }}\",\n  \"transactionDate\": \"{{ $json.body.transactionDate }}\",\n  \"accountNumber\": \"{{ $json.body.accountNumber }}\",\n  \"subAccount\": \"{{ $json.body.subAccount }}\",\n  \"code\": \"{{ $json.body.code }}\",\n  \"content\": \"{{ $json.body.content }}\",\n  \"transferType\": \"{{ $json.body.transferType }}\",\n  \"description\": \"{{ $json.body.description }}\",\n  \"transferAmount\": \"{{ $json.body.transferAmount }}\",\n  \"referenceCode\": \"{{ $json.body.referenceCode }}\",\n  \"accumulated\": \"{{ $json.body.accumulated }}\",\n  \"id\": \"{{ $json.body.id }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2032,
+        16
+      ],
+      "id": "ba172915-c373-4655-b455-6d5a3c6ae901",
+      "name": "TT truy cập - Tạo Gia phả Excel",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://script.google.com/macros/s/AKfycbyMGdOU0QGCgXJj5Apx6VvR6S7H3gbrxjA136uDhwAhtNFqBabuAX9MZMvK52iaK9IGzA/exec",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"gateway\": \"{{ $json.body.gateway }}\",\n  \"transactionDate\": \"{{ $json.body.transactionDate }}\",\n  \"accountNumber\": \"{{ $json.body.accountNumber }}\",\n  \"subAccount\": \"{{ $json.body.subAccount }}\",\n  \"code\": \"{{ $json.body.code }}\",\n  \"content\": \"{{ $json.body.content }}\",\n  \"transferType\": \"{{ $json.body.transferType }}\",\n  \"description\": \"{{ $json.body.description }}\",\n  \"transferAmount\": \"{{ $json.body.transferAmount }}\",\n  \"referenceCode\": \"{{ $json.body.referenceCode }}\",\n  \"accumulated\": \"{{ $json.body.accumulated }}\",\n  \"id\": \"{{ $json.body.id }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2032,
+        976
+      ],
+      "id": "b0723d98-02c7-434e-9901-9b4b09cf413a",
+      "name": "TT truy cập chung",
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://script.google.com/macros/s/AKfycbw-b6ST4axCnYN0rZ_aCJ9EWnbAN8kWJ8ThR5hns4Ziy01NxtQ_oJDOTRjR9FkQBBAiLQ/exec",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"action\": \"addPointsFromPayment\",\n  \"phone\": \"{{ $('Code').item.json.phone }}\",\n  \"amount\": \"{{ $('Code').item.json.amount }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2032,
+        224
+      ],
+      "id": "98b9de4f-78c7-4958-b4b2-c581c3fb6752",
+      "name": "RENAI",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const content = $('Webhook').first().json.body.content;\n\n// Regex tìm chữ RENAI (có thể có khoảng trắng hoặc không), sau đó lấy 10 số bắt đầu bằng số 0\nconst phoneMatch = content.match(/RENAI\\s*(0\\d{9})/); \n\nreturn {\n  // phoneMatch[1] sẽ lấy ra nhóm được ngoặc bên trong (0\\d{9}), bỏ qua chữ RENAI\n  phone: phoneMatch ? phoneMatch[1] : null,\n  amount: $('Webhook').first().json.body.transferAmount\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1744,
+        240
+      ],
+      "id": "0e7db0c5-2f17-4730-879a-4db9c438c77d",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://script.google.com/macros/s/AKfycbxhCFNWrdV5q3g_nrCtNGQweD8eNioXoIraYFB2ftrOpOzypBQ56qrp2tS7Ur6qqul4/exec",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"action\": \"addPointsFromPayment\",\n  \"thoiGian\": \"{{ $('Webhook').item.json.body.transactionDate }}\",\n  \"noiDung\": \"{{ $('Webhook').item.json.body.description }}\",\n  \"amount\": \"{{ $('Webhook').item.json.body.transferAmount }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1136,
+        -416
+      ],
+      "id": "4de1c28b-db54-41a2-801d-8d95861444bf",
+      "name": "sepay (file api RENAI Drive)",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://script.google.com/macros/s/AKfycby4mpUEzgyAOHbPedJhSBHZJLb9R2zE-NQXBDJzJhZZ9q1PyPYPM3g-3VumuEx0XP_pog/exec",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"gateway\": \"{{ $json.body.gateway }}\",\n  \"transactionDate\": \"{{ $json.body.transactionDate }}\",\n  \"accountNumber\": \"{{ $json.body.accountNumber }}\",\n  \"subAccount\": \"{{ $json.body.subAccount }}\",\n  \"code\": \"{{ $json.body.code }}\",\n  \"content\": \"{{ $json.body.content }}\",\n  \"transferType\": \"{{ $json.body.transferType }}\",\n  \"description\": \"{{ $json.body.description }}\",\n  \"transferAmount\": \"{{ $json.body.transferAmount }}\",\n  \"referenceCode\": \"{{ $json.body.referenceCode }}\",\n  \"accumulated\": \"{{ $json.body.accumulated }}\",\n  \"id\": \"{{ $json.body.id }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1024,
+        -176
+      ],
+      "id": "1eebd1f3-e38d-48bf-be7a-72bc3f437dea",
+      "name": "autopay",
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4eaebc38-561f-4a87-b31c-8879fd9dc7c3",
+              "leftValue": "={{ $json.body.content }}",
+              "rightValue": "ZL",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1600,
+        0
+      ],
+      "id": "cde9d212-8fc3-45ba-ad6c-5bf4bc7fa60c",
+      "name": "nếu chứa zl"
+    },
+    {
+      "parameters": {
+        "jsCode": "\n // Lấy nội dung chuỗi cần xử lý\nconst text = $input.first().json.body.content || \"\";\nconst soTien = Number($input.first().json.body.transferAmount || 0);\n\n// Tìm số điện thoại đứng sau CGPZL\nconst match = text.match(/CGPZL(\\d{10})/i);\n\nif (!match) {\n  return [{\n    json: {\n      success: false,\n      error: \"Không tìm thấy số điện thoại sau CGPZL\"\n    }\n  }];\n}\n\nconst sdt = match[1];\n\n// Kiểm tra số tiền tối thiểu\nif (soTien < 300000) {\n  return [{\n    json: {\n      success: false,\n      sdt,\n      soTien,\n      makichhoat: \"Số tiền chưa đủ 300.000đ để cấp mã kích hoạt\"\n    }\n  }];\n}\n\n\n\n// Hàm mã hóa\nfunction mahoahta(inputString) {\n  let result = \"\";\n\n  for (let i = 0; i < inputString.length; i++) {\n    const ch = inputString[i];\n\n    if (!isNaN(ch) && ch !== \" \") {\n      result += (parseInt(ch) - 1).toString();\n    } else {\n      const charCode = ch.toUpperCase().charCodeAt(0) - 64;\n\n      if (charCode >= 1 && charCode <= 26) {\n        result += charCode.toString();\n      }\n    }\n  }\n\n  return result;\n}\n\n// Chọn hậu tố mã kích hoạt theo số tiền\nlet hauTo;\n\nif (soTien >= 1000000) {\n  hauTo = \"51000101\";\n} else if (soTien >= 500000) {\n  hauTo = \"26000101\";\n} else {\n  hauTo = \"22000101\";\n}\n// Tạo chuỗi đầu vào\nconst inputString = `${hauTo}${sdt}v387`;\n\n// Tạo mã kích hoạt\nconst makichhoat = `${mahoahta(inputString)}${hauTo}`;\n\nreturn [{\n  json: {\n    success: true,\n    sdt,\n    soTien,\n    inputString,\n    makichhoat\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        -144
+      ],
+      "id": "2fac5263-8eca-4507-8c8c-a8c7e7803363",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://nn2.hoangtuan.net/webhook/cgp",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\"type\": \"kichHoat\",\n\"phone\": \"{{ $json.sdt }}\",\n\"makichhoat\": \"{{ $json.makichhoat }}\",\n\"linkDownloadPro\": \"https://go.hoangtuan.net/dlcgp\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2032,
+        -144
+      ],
+      "id": "2288304e-975d-42b9-83ae-0b0b33b87192",
+      "name": "gửi sang wf n8n",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://script.google.com/macros/s/AKfycbwGOOdRRSbwAzjygSG9TSytlBU5GMYq9IvWz3kzNmT8rqzXO7E9zBfsdEpFdnQvTWr2/exec",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"gateway\": \"{{ $json.body.gateway }}\",\n  \"transactionDate\": \"{{ $json.body.transactionDate }}\",\n  \"accountNumber\": \"{{ $json.body.accountNumber }}\",\n  \"subAccount\": \"{{ $json.body.subAccount }}\",\n  \"code\": \"{{ $json.body.code }}\",\n  \"content\": \"{{ $json.body.content }}\",\n  \"transferType\": \"{{ $json.body.transferType }}\",\n  \"description\": \"{{ $json.body.description }}\",\n  \"transferAmount\": \"{{ $json.body.transferAmount }}\",\n  \"referenceCode\": \"{{ $json.body.referenceCode }}\",\n  \"accumulated\": \"{{ $json.body.accumulated }}\",\n  \"id\": \"{{ $json.body.id }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2032,
+        416
+      ],
+      "id": "f36ed44b-979b-4e2a-9eef-d4d7b0849913",
+      "name": "+ thien chinh",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.content.toLowerCase() }}",
+                    "rightValue": "cgp",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "6410d89c-bdce-49fb-97ed-dcee44e19ca8"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CGP"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d305bba6-feec-47dd-a9f5-264b4a9ea727",
+                    "leftValue": "={{ $json.body.content.toLowerCase() }}",
+                    "rightValue": "renai",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "renai"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1ca562fa-e725-40d4-9393-92b16b1bc4f7",
+                    "leftValue": "={{ $json.body.content.toLowerCase() }}",
+                    "rightValue": "thienchinh",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "thienchinh"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "03e7548a-47bf-4afd-98b9-fb05e5d3958a",
+                    "leftValue": "={{ $json.body.content }}",
+                    "rightValue": "HT",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Atp GS"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b764b334-1c83-4617-8bfd-b5b968a09008",
+                    "leftValue": "={{ $json.body.content }}",
+                    "rightValue": "ZL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ZL-gửi zalo hàng loạt"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1024,
+        384
+      ],
+      "id": "9c5cd3a3-61e7-404d-a3aa-3a524a818b2b",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gs.hoangtuan.net/api/payment-confirm",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-payment-secret",
+              "value": "HTA86"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"content\": \"{{ $json.body.content }}\",\n  \"amount\": \"{{ $json.body.transferAmount }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2032,
+        608
+      ],
+      "id": "a09d0f7d-58b0-4721-ba2d-d58003d2b124",
+      "name": "gs.hoangtuan",
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n    const body = item.json.body;\n\n    const amount = Number(body.transferAmount || 0);\n\n    // Phân biệt tiền vào và tiền ra\n    let amountSigned;\n\n    if (body.transferType === 'in') {\n        amountSigned = amount;\n    } else if (body.transferType === 'out') {\n        amountSigned = -amount;\n    } else {\n        amountSigned = amount;\n    }\n\n    return {\n        ...item,\n        json: {\n            ...item.json,\n            body: {\n                ...body,\n                amountSigned: amountSigned,\n                amountDisplay: (amountSigned > 0 ? '+' : '') + amountSigned.toLocaleString('vi-VN')\n            }\n        }\n    };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        -416
+      ],
+      "id": "568ce980-7b94-432c-a0e7-9e880960e54d",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://zlls.hoangtuan.net/webhook/sepay",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Apikey biMat"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2032,
+        784
+      ],
+      "id": "4c7f1ebc-7c94-4a21-8d36-04194aef9aa1",
+      "name": "zlls-zalo",
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lsv.hoangtuan.net/webhook/sepay",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Apikey lsvbiMat"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1024,
+        80
+      ],
+      "id": "3134e7d0-8f62-43bc-81b2-e36bc7ca0850",
+      "name": "lsv",
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2da3fdb6-ea2c-4155-a653-3f5522fb03a2",
+              "leftValue": "={{ $json.body.content }}",
+              "rightValue": "XL",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        752,
+        96
+      ],
+      "id": "ab9c5906-6b9f-49b4-a0fb-cf2fd40cfcd5",
+      "name": "If"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "connection": "Keep-Alive",
+            "host": "nn2.hoangtuan.net",
+            "x-forwarded-scheme": "http",
+            "x-forwarded-proto": "http",
+            "x-forwarded-for": "45.57.137.67, 172.71.218.17",
+            "x-real-ip": "172.71.218.17",
+            "content-length": "315",
+            "content-type": "application/json",
+            "accept": "*/*",
+            "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Safari/537.36",
+            "cf-ray": "a64027c59e965dcf-HKG",
+            "cdn-loop": "cloudflare; loops=1",
+            "cf-connecting-ip": "45.57.137.67",
+            "cf-ipcountry": "VN",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "accept-encoding": "gzip, br"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "gateway": "BIDV",
+            "transactionDate": "2026-12-03 12:26:10",
+            "accountNumber": "1241678900",
+            "subAccount": "9624788",
+            "code": null,
+            "content": "XLC19DE4BW",
+            "transferType": "in",
+            "description": "BankAPINotify XLC19DE4BW",
+            "transferAmount": 50000,
+            "referenceCode": "bdaf5161-4f67-422c-828a-dac371f8741f",
+            "accumulated": 0,
+            "id": 104509759
+          },
+          "webhookUrl": "https://nn2.hoangtuan.net/webhook/sepay",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "autopay",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TT truy cập - Tạo Gia phả Excel": {
+      "main": [
+        []
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "RENAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram": {
+      "main": [
+        [
+          {
+            "node": "sepay (file api RENAI Drive)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "nếu chứa zl": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "TT truy cập - Tạo Gia phả Excel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "gửi sang wf n8n",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "nếu chứa zl",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "+ thien chinh",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "gs.hoangtuan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "zlls-zalo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "TT truy cập chung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "lsv",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "WjifakPjDhsnFjQD"
+  },
+  "versionId": "4e61f199-3bb9-45de-99a9-04dabe45c97c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "de8a6b6f2f76e26ae3872cdd11da2e5f60b602bb5875fe5bb56d7c7c93262250"
+  },
+  "id": "RkzJkOw0OxZvEyrp",
+  "tags": []
+}
